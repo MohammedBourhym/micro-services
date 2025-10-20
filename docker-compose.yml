@@ -13,6 +13,20 @@ services:
     networks:
         - internal
 
+  conference-service-db:
+    image: postgres:latest
+    container_name: conference-service-db
+    environment:
+        POSTGRES_DB: db
+        POSTGRES_USER: Boo
+        POSTGRES_PASSWORD: password
+    ports:
+        - "5005:5432"
+    volumes:
+        - conference_service_data:/var/lib/postgresql/data
+    networks:
+        - internal
+
 
   keynote-servie:
     build:
@@ -26,10 +40,22 @@ services:
     networks:
         - internal
 
+  conference-service:
+    build:
+      context: ./services/conference
+      dockerfile: Dockerfile
+    container_name: conference-service
+    ports:
+      - 4001:4001
+    depends_on:
+      - conference-service-db
+    networks:
+        - internal
 
 
 volumes:
     keynote_service_data:
+    conference_service_data:
 
 
 networks:
