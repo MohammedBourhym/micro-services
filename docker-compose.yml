@@ -27,28 +27,68 @@ services:
     networks:
         - internal
 
-
-  keynote-servie:
+  config-service:
     build:
-      context: ./services/keyNote
+      context: ./services/config-service
+      dockerfile: Dockerfile
+    container_name: config-service
+    ports:
+      - 8888:8888
+    volumes:
+        - ./config-repo:/app/config
+    networks:
+        - internal
+
+  discovery-service:
+    build:
+      context: ./services/discovery-service
+      dockerfile: Dockerfile
+    container_name: discovery-server
+    ports:
+      - 8761:8761
+    depends_on:
+      - config-service
+    networks:
+        - internal
+
+  gateway-service:
+    build:
+      context: ./services/gateway-service
+      dockerfile: Dockerfile
+    container_name: gateway-service
+    ports:
+      - 8080:8080
+    depends_on:
+      - config-service
+      - discovery-service
+    networks:
+        - internal
+
+  keynote-service:
+    build:
+      context: ./services/keynote-service
       dockerfile: Dockerfile
     container_name: keynote-service
     ports:
       - 4000:4000
     depends_on:
       - keynote-service-db
+      - config-service
+      - discovery-service
     networks:
         - internal
 
   conference-service:
     build:
-      context: ./services/conference
+      context: ./services/conference-service
       dockerfile: Dockerfile
     container_name: conference-service
     ports:
       - 4001:4001
     depends_on:
       - conference-service-db
+      - config-service
+      - discovery-service
     networks:
         - internal
 

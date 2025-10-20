@@ -1,0 +1,41 @@
+server:
+  port: 8080
+
+spring:
+  cloud:
+    discovery:
+      enabled: true
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+      - id: keynote_route
+        uri: lb://keynote-service
+        predicates:
+        - Path=/keynotes/**
+        filters:
+        - StripPrefix=1
+      - id: conference_route
+        uri: lb://conference-service
+        predicates:
+        - Path=/conferences/**
+        filters:
+        - StripPrefix=1
+
+    config:
+      enabled: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://discovery-server:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'
