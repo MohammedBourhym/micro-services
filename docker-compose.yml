@@ -1,0 +1,44 @@
+services:
+  keynote-service-db:
+    image: postgres:latest
+    container_name: keynote-service-db
+    environment:
+        POSTGRES_DB: db
+        POSTGRES_USER: Boo
+        POSTGRES_PASSWORD: password
+    ports:
+        - "5004:5432"
+    volumes:
+        - keynote_service_data:/var/lib/postgresql/data
+    networks:
+        - internal
+
+
+  keynote-servie:
+    build:
+      context: ./services/keyNote
+      dockerfile: Dockerfile
+    container_name: keynote-service
+    ports:
+      - 4000:4000
+    depends_on:
+      - keynote-service-db
+    networks:
+        - internal
+
+
+
+volumes:
+    keynote_service_data:
+
+
+networks:
+    internal:
+      driver: bridge
+
+
+
+
+
+
+
